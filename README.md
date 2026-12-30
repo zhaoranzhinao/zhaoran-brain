@@ -1,138 +1,231 @@
 # Zhaoran — a cloud brain for embodied robots
 
-**One robot, one space.** A robot vendor generates N spaces, N keys, N transfer
-codes. The end user redeems a code inside the WeChat mini program, ownership
-moves to their account, and the vendor steps out. Billing, top-ups, memory and
-support stay with the platform from then on.
+**Robots can backflip. You still don't have one at home.**
 
-> Public documentation surface. The platform implementation is not open source.
+Not because they are unaffordable. Because four things were never solved.
 
-## The three problems we actually solve
+## Why the consumer market never opened
 
-Robot vendors already have models and agents. What breaks in production is
-narrower, and nastier:
+**Before you buy.** An edge controller does what it was taught. Take it into a room it has not mapped, a mall it has no navigation for, and someone has to push it around once before it half-remembers. Every new place is a new setup job.
 
-1. **The decision layer dies mid-task.** Not "the answer is slow" — the robot
-   stops being able to plan. Edge reflexes still fire; comprehension does not.
-2. **Token cost grows with usage.** Most stacks re-inject the whole history
-   every turn, so the hundredth message costs many times the first. The more
-   users, the more you lose. That is an architecture defect, not an ops problem.
-3. **A family shares one robot.** Father, mother, child, a visiting relative —
-   each must keep a separate profile, history and medical note. Without real
-   isolation, the "family robot" is just a public chatbot being passed around.
+**After you buy.** Running a robot's brain costs money every single day, and nobody can tell you how much. If the bill scales with conversation length, it becomes a thing you are afraid to use.
 
-## What we sell is a delivery chain, not an API key
+**When it matters.** A single model provider goes down, gets rate-limited, or degrades under load. For a chatbot that is a slow reply. For a robot it means the decision layer is gone mid-task — reflexes still fire, comprehension does not.
+
+**When a family shares it.** Two parents, a child, a grandparent, a visiting relative. Each needs their own history, their own allergies, their own name. Without real isolation, the "family robot" is one public chatbot being passed around the room, confusing everyone.
+
+## What we host
+
+The part an edge controller cannot do: understanding a sentence nobody scripted, knowing where it is in a place it has never seen, and remembering who lives here.
+
+**One robot, one space, one key, one transfer code.** Not one key shared by everyone.
+
+## Inside one space — this is what the others do not ship
+
+| Layer | What it does |
+|---|---|
+| **Space-level routing model** | One per space. Reads the request, decides which domain agent handles it, and whether they run in series or in parallel. |
+| **18 domain agents** | The current template ships 18 agents, 70+ skill points (health, diet, childcare, eldercare, finance, emergencies, social obligations …). |
+| **One shared long-term memory store** | Shared by all 18 agents inside that space. Switch topics and the robot does not lose the thread, because memory is not per-agent. |
+| **Per-track knowledge bases** | Each agent carries its own sub-track knowledge base, so domain answers stay grounded. |
+| **One space-level persona** | Identity and speaking style are set once, at the space layer, and never pushed down into agents. However the router dispatches, the user is talking to the same character. |
+| **Space-level quota and bill** | Independent quota, independent billing, independent audit trail. |
+
+That combination — routing model + shared memory + per-track knowledge + one persona — is the actual product. The model call is the commodity underneath it.
+
+## Industry templates
+
+Today there is **exactly one template: Family & Health**, with 18 agents. That is a starting point, not the ceiling. Industrial, daily-life, work-and-study tracks follow the same structure.
+
+Custom tracks are built through **business discussion**, not a self-serve button:
+
+- A vendor tells us their track, we build the agents for it, then the template is reused for batch delivery.
+- A customised product is **not listed publicly** on the platform, and we do not publish which vendors customised what.
+- It is **not an exclusive buyout**. The same track can be delivered to another vendor — we simply never expose one client's customised product to the public catalogue.
+
+## How delivery works
+
+This is the part that decides whether a vendor signs.
+
+    Step 1  Trial key
+            A public API space, free key, 50,000 tokens/day for 14 days.
+            No meeting. No contract. Connect your own robot.
+
+    Step 2  End-side validation
+            Does your robot have the mic array, the motion interface, the vision interface?
+            Does a real conversation actually drive the hardware? The same key does not
+            mix identities across robots, so you test one machine, then the next.
+
+    Step 3  Business discussion
+            Which track, how many units, what the end-side integration looks like.
+            Written up, not hand-waved.
+
+    Step 4  Batch provisioning
+            N independent spaces + N keys + N transfer codes, generated at once.
+            The vendor exports their own space list and decides who receives which code.
+
+    Step 5  Handover
+            The transfer code ships with the robot. The end user opens the mini program,
+            enters the code, and ownership moves to their account — space name,
+            delivery item and memory library renamed together.
+
+    Step 6  Vendor steps out
+            Top-ups, per-token billing, bills, memory and support are all handled here.
+            The vendor carries no cloud cost and no support desk.
+
+## The hub — how multiple agents actually get dispatched
+
+A hub space is where one coordinator handles an ordinary conversation, and dispatches real work to the lightweight agents published inside the same space.
+
+- Ask a plain question, the hub answers it directly.
+- Ask for something that needs a specialist, the hub decides **which** agents to call, and whether to run them **in series or in parallel** — the routing model decides per task, not by a fixed script.
+- Every agent published in that space enters the candidate list automatically. New capabilities need no configuration.
+- Templates and delivered copies never enter the candidate list — so one customer's assistant can never be dispatched on another customer's task.
+- Coverage today: secretarial/office work, product copywriting, and the agents already live. More tracks are added continuously.
+
+## Pricing
 
 | Tier | What you get | Price |
 |---|---|---|
-| **Trial — API space** | Public API space, free key, 50,000 tokens/day for 14 days. No sales call, no contract. | Free |
+| **Trial — API space** | Public space, free key, 50,000 tokens/day × 14 days | Free |
 | **Integrator / developer** | One dedicated space: key, docs, SDK, own memory store and document library, 10M tokens. **Resale rights — you set your own price.** | ¥999 one-time |
-| **Robot vendor** | One dedicated space **per robot** + key + transfer code, 10M tokens. Resale rights, wholesale tiers by volume. | ¥1,999 per robot |
-| **Agent hub — end user** | A dedicated agent instance cloned under your own name, with its own long-term memory and document library (upload your own files), 3M tokens. Try it first with 50k free tokens, no expiry. | ¥199 one-time |
+| **Robot vendor** | One dedicated space **per robot** + key + transfer code, 10M tokens. Resale rights, volume tiers. | ¥1,999 per robot |
+| **Agent hub — end user** | A **deep-copied** dedicated agent instance named after the user, with its own long-term memory and document library (upload your own files), 3M tokens. 50k free tokens to try first, no expiry. | ¥199 one-time |
 
-One-time licence. No expiry, no subscription, no monthly reset. When the
-quota runs out you top up per token; the licence fee is never charged twice.
+One-time licence. No expiry, no subscription, no monthly reset. When quota runs out you top up per token; the licence fee is never charged twice.
 
-**The integrator tier is deliberately priced to leave margin on the table.**
-A developer can resell the space to their own client at their own price.
-The platform does not interfere with your pricing.
-
-**Why the trial exists first:** no vendor wires a brain into a product line on
-a hunch. They take a key, connect their own robot, and check whether the end
-side actually works. Same key across different robots does not mix identities —
-test one machine, then the next, without reapplying.
-
-## Handover: the part nobody else does
-
-    vendor orders 1000 robots
-      -> 1000 independent spaces + 1000 keys + 1000 transfer codes
-      -> each space: own memory, own knowledge base, own quota, own bill
-      -> vendor ships the transfer code with the robot
-      -> end user redeems it in the mini program -> ownership transfers
-      -> vendor exits. Platform runs top-ups, billing, memory, support.
-
-The space is the delivery unit, not the key. There is no "one space, many
-robots" resale model. After handover the end user pays per turn and audits
-their own bill; the vendor carries no cloud cost and no support burden.
+**The integrator tier is deliberately priced to leave margin on the table.** A developer can resell a space to their own client at their own price. We do not interfere with your pricing.
 
 ## Numbers, from the platform's own ledger
 
 | Metric | Value |
 |---|---|
-| Real billed turns (one account, every line inspectable) | **196** |
+| Real billed turns, one account, every line inspectable | **196** |
 | Cost per turn | **¥0.0092** (~US$0.0013) |
 | Tokens per turn | ~3,888 |
-| Model calls per turn | 1.64 (billed as **one line**, not four) |
+| Model calls per turn | 1.64 — billed as **one line**, not four |
 | Failover takeover | **0.23–1.03 s**, conversation continues |
 | Controlled test | 801 turns / 3,166 model calls / 6.57M tokens / ¥4.44 |
 
-At 100 turns a day, one robot's cloud brain costs under ¥28 a month.
+At 100 turns a day, one robot's cloud brain costs under ¥28 a month. That is the difference between a device people show guests and a device people switch off.
 
 ## Under the hood
 
-- **Gateway context trimming.** Only what this turn needs enters the prompt. Input size does not accumulate with history.
-- **Failover, not dual-run.** Backup fires only when the primary stalls on first token; circuit breaker on repeated failure. Cost does not double.
-- **Space-level memory.** All agents inside one space share one memory store, so switching topics does not cause amnesia; nothing leaks across spaces.
-- **One line per turn.** Every model call inside a turn is aggregated before the user sees a bill.
-- **Deletion is deletion.** A real delete of a person's profile and memories, not a soft flag.
+- **Gateway context trimming** — only what this turn needs enters the prompt; input does not accumulate with history.
+- **Failover, not dual-run** — backup fires only when the primary stalls on first token; repeated failure trips a breaker. Cost does not double.
+- **Space-level memory** — all agents in a space share one memory store; nothing leaks across spaces.
+- **One line per turn** — every model call inside a turn is aggregated before the user sees a bill.
+- **Deletion is deletion** — a person's profile and memories are physically deleted, not flagged.
 
 ## Compliance
 
-ICP 粤ICP备2026070837号-2 · Algorithm filing 网信算备11010823483901230065号 ·
-Backup model filing Beijing-DeepseekChat-202404280016
+ICP 粤ICP备2026070837号-2 · Algorithm filing 网信算备11010823483901230065号 · Backup model filing Beijing-DeepseekChat-202404280016
 
 ## Start here
 
-Developer console and free key: https://workbench.zhaoranai.icu/dev/
+Developer console and a free key: https://workbench.zhaoranai.icu/dev/
 
-We do not make hardware and do not name hardware partners.
+We do not make hardware and we do not name hardware partners.
 
 ---
 
-## 中文
+## 中文说明
 
 # 昭然智脑 —— 具身机器人的云端大脑
 
-**一台机器人，一个独立空间。** 厂家按台数生成空间、Key 与转让码；终端用户在小程序填码，
-空间归属当场过户到本人名下，厂家随即退场——计费、充值、记忆、售后从此由平台承担。
+**机器人会后空翻了，可你身边还是一台都没有。**
 
-> 本仓库仅为对外说明与接口入口，平台实现代码不开源。
+不是买不起。是四件事一直没人解决。
 
-## 我们真正解决的三件事
+## 为什么普通人的市场一直没打开
 
-机器人厂商不缺模型，也不缺 Agent 框架。真正在生产里翻车的是这三件：
+**买之前**：端侧只会做被教过的事。进了没建图的家、没有导航的商场，得有人推着它跑一遍才能暂时记住。换一个陌生环境，就得重新教一遍。
 
-1. **决策中枢在运行途中失能**——不是回答慢，是不会规划了。端侧反射还在，理解断了。
-2. **Token 成本随使用膨胀**——每轮把历史整段回灌，第一百句比第一句贵几倍，用户越多亏得越多。这是架构缺陷，不是运营能补的。
-3. **一家人共用一台机器人**——爸爸、妈妈、孩子、来客，各要各的档案、病史与偏好。做不到真隔离，"家庭机器人"就只是公版助手轮着用。
+**买之后**：机器人的大脑每天都要花钱，而且没人能说清花多少。账单要是跟着对话变长而涨，这东西就成了"不敢用"。
 
-## 我们卖的不是 Key，是交付链路
+**该顶用的时候**：某一家大模型限流、熔断、降级。对聊天软件只是"回得慢一点"，对机器人是**决策中枢在任务途中没了**——端侧反射还在，理解断了。
+
+**一家人共用一台的时候**：爸爸妈妈、孩子、老人、来客，各要各的病史、口味、称呼。做不到真隔离，"家庭机器人"就只是一台公版助手在屋里轮流用。
+
+## 我们托管的，是端侧做不了的那部分
+
+听懂一句没教过的话，在一个没见过的房间里知道自己在哪，记得住这个家里谁是谁。
+
+**一台机器人，一个独立空间，一把 Key，一个转让码。** 不是一把 Key 给所有人用。
+
+## 一个空间里有什么 —— 这才是别人没有的
+
+| 层 | 作用 |
+|---|---|
+| **空间级路由模型** | 一个空间一个。读这句话、判断归哪个领域智能体、决定串行还是并行。 |
+| **18 个领域智能体** | 当前模板 18 个 Agent、70+ 技能点（健康、膳食、育儿、养老、理财、应急、人情往来…）。 |
+| **一份共享的长期记忆库** | 空间内 18 个 Agent 共用同一份。换个话题不失忆，因为记忆不是按 Agent 切的。 |
+| **各赛道的子赛道知识库** | 每个 Agent 挂自己的知识库，专业问题有依据。 |
+| **统一的空间级人格** | 身份和说话方式定在空间层，不下放到领域层。无论路由到谁，用户面对的始终是同一个人。 |
+| **空间级额度与账单** | 独立额度、独立计费、独立审计。 |
+
+路由模型 + 共享记忆 + 子赛道知识库 + 统一人格，这四件凑齐才是产品。模型调用只是底下那层商品。
+
+## 行业模板
+
+现在**只有一个模板：家庭与健康**，里面 18 个 Agent。这只是起点，不是天花板。工业、日常生活、工作学习等赛道按同一结构陆续推出。
+
+定制的赛道走**商务洽谈**，不是自助按钮：
+
+- 厂商说明自己的赛道，我们把该赛道的智能体逐个做出来，形成模板，之后无论 10 套还是 1000 套都是批量自动交付。
+- 定制过的产品**不在开放平台公开上架**，也不对外披露是哪家厂商定制的。
+- **不是买断赛道**。同一条赛道仍然可以提供给其他厂商，只是任何一家的定制产品都不会出现在公开目录里。
+
+## 交付怎么走
+
+这一段决定厂商愿不愿意签。
+
+    第一步  试用 Key
+            公共 API 空间，注册即得，每天 5 万 Token、连续 14 天。
+            不用见面、不用签约，自己接自家机器人。
+
+    第二步  端侧验证
+            你的机器人有没有麦克风阵列、动作接口、视觉接口？
+            一轮真实对话能不能驱动硬件？同一把 Key 接不同机器人不串身份，
+            测完这台测下一台，不必重新申请。
+
+    第三步  商务洽谈
+            要哪个赛道、多少台、端侧怎么接。写成方案，不靠饭桌口头说。
+
+    第四步  批量生成
+            N 个独立空间 + N 把 Key + N 个转让码，一次生成。
+            厂商在后台导出自己名下的空间清单，自己决定哪个码给哪个终端。
+
+    第五步  过户交付
+            转让码随机器人发出。终端用户打开小程序填码，空间归属转到本人名下，
+            空间名、交付条目、记忆库三处同步改名。
+
+    第六步  厂家退场
+            充值、按量计费、账单、记忆、售后全部由平台承担。
+            厂家不背云端成本，也不用养客服。
+
+## 中枢：多智能体到底怎么派活
+
+中枢空间里，一个协调智能体负责日常对话，同时把真正的活派给同一空间里已发布的轻量智能体。
+
+- 寒暄、问能力，中枢自己回答，不占子智能体。
+- 需要专人干，中枢判断**派给谁**、**串行还是并行**——由路由模型按任务现场判断，不是写死的流程。
+- 该空间里**任何一个已发布的智能体都会自动进入候选**，新增能力不用配置。
+- 模板和已深度拷贝交付出去的实例**永远不进候选**——一个客户的助手不可能被派去干另一个客户的活。
+- 目前覆盖：秘书办公、产品文案等已上线赛道，后续持续铺满。
+
+## 价格
 
 | 档位 | 拿到什么 | 价格 |
 |---|---|---|
-| **试用 · API 空间** | 公共 API 空间，注册即得 Key，每天 5 万 Token、连续 14 天。不用见人、不用签约。 | 免费 |
-| **开发者 / 集成商** | 独立空间：Key、对接文档、SDK、独立记忆库与文档知识库、1000 万 Token。**可对外转售，自行定价。** | 999 元，一次性 |
-| **机器人厂家** | **每台机器人**一个独立空间 + Key + 转让码，1000 万 Token。可转售，批量有阶梯价。 | 1999 元 / 台，一次性 |
-| **协作中枢 · 终端用户** | 以本人昵称克隆一个专属智能体实例，带独立长期记忆库与文档知识库（可上传自己的文档），300 万 Token。先送 5 万 Token 试用，不设期限。 | 199 元，一次性 |
+| **试用 · API 空间** | 公共空间、Key、每天 5 万 Token × 14 天 | 免费 |
+| **开发者 / 集成商** | 独立空间 + 文档 + SDK + 独立记忆库与文档知识库 + 1000 万 Token，**可转售、自定价** | 999 元，一次性 |
+| **机器人厂家** | 每台机器人一个独立空间 + Key + 转让码 + 1000 万 Token，可转售，批量阶梯价 | 1999 元 / 台，一次性 |
+| **协作中枢 · 终端用户** | **深度拷贝**一个以本人昵称命名的专属智能体实例，带独立长期记忆库与文档知识库（可上传自己的文档），300 万 Token，先送 5 万试用不设期限 | 199 元，一次性 |
 
 一次性授权，不设期限，额度不清零，用尽按 Token 实扣，授权费不重复收取。
 
-**开发者档位刻意留了利润空间**：开发者可以把空间转售给自己的客户、自己定价，平台不干预。
-
-**为什么必须先免费试用**：没有厂家会拍脑袋把云端大脑接进产品线。他先拿一条 Key，接自家机器人，
-验证端侧到底通不通、有没有用。同一把 Key 接不同机器人不会串身份——测完这台测下一台，不必重新申请。
-
-## 过户：别人不做的那一段
-
-    厂家下单 1000 台
-       → 生成 1000 个独立空间 + 1000 把 Key + 1000 个转让码
-       → 每个空间独立：记忆库 / 知识库 / 额度 / 账单
-       → 厂家把转让码随机器人发出
-       → 终端用户在小程序填码 → 空间归属过户
-       → 厂家退场，平台承担充值、计费、记忆与售后
-
-空间是交付单元，不是 Key。没有"一个空间挂多台机器人"的分售方式。
-过户之后终端自己按量付费、自查账单，厂家不承担云端成本，也不承担售后。
+**开发者档位刻意留了利润空间**：可以转售给自己的客户、自己定价，平台不干预。
 
 ## 数字来自平台账本
 
@@ -145,15 +238,15 @@ We do not make hardware and do not name hardware partners.
 | 容灾接管 | **0.23~1.03 秒**，对话不中断 |
 | 受控压测 | 801 次对话 / 3,166 次调用 / 657 万 Token / 4.44 元 |
 
-每天 100 轮，一台机器人的云端大脑月成本不到 28 元。
+每天 100 轮，一台机器人的云端大脑月成本不到 28 元。这就是"拿来给客人看"和"买回来关掉"的区别。
 
 ## 底层
 
-- **网关上下文裁剪**：只放本轮真正需要的内容，输入不随历史累积
-- **容灾不双跑**：主模型首字卡住才拉备用，连续失败进熔断，成本不翻倍
-- **空间级记忆**：同空间内全部智能体共享一份记忆，换话题不失忆；空间之间互不可见
-- **一轮一行账**：一轮内所有模型调用先聚合，再给用户看
-- **删除是真删除**：人物档案与记忆物理删除，不是打标记
+- **网关上下文裁剪**：只放本轮真正需要的，输入不随历史累积
+- **容灾不双跑**：主模型首字卡住才切备用，连续失败进熔断，成本不翻倍
+- **空间级记忆**：同空间共用一份，空间之间互不可见
+- **一轮一行账**：一轮内所有调用先聚合再出账
+- **删除是真删除**：人物档案与记忆物理删除，不打标记
 
 ## 合规
 
