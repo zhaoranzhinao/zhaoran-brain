@@ -1,59 +1,160 @@
 # Zhaoran — a cloud brain for embodied robots
 
-Robots ship with sensors, actuators, and a shell.
-They do not ship with a mind that remembers the person standing in front of them.
+**One robot, one space.** A robot vendor generates N spaces, N keys, N transfer
+codes. The end user redeems a code inside the WeChat mini program, ownership
+moves to their account, and the vendor steps out. Billing, top-ups, memory and
+support stay with the platform from then on.
 
-Zhaoran hosts that layer. One endpoint connects a robot to persistent memory,
-agent routing, model failover, and a token bill you can actually audit.
+> Public documentation surface. The platform implementation is not open source.
 
-> This repository is the public documentation surface.
-> The platform implementation is not open source.
+## The three problems we actually solve
 
-## What it does
+Robot vendors already have models and agents. What breaks in production is
+narrower, and nastier:
 
-- **One brain per robot.** Memory is scoped per device, not per account. Two robots in the same house never share a mind, and two people talking to one robot never share a profile.
-- **Never goes silent mid-sentence.** If the primary model stalls, the gateway switches to a backup provider and finishes the answer instead of dropping the turn.
-- **Cost that does not creep.** Context is trimmed at the gateway to what this turn actually needs, instead of re-sending the whole history and paying for it again every message.
-- **A bill you can read.** Input, output, cached hits, per-turn price, and running balance are exposed as data — not as a monthly surprise.
+1. **The decision layer dies mid-task.** Not "the answer is slow" — the robot
+   stops being able to plan. Edge reflexes still fire; comprehension does not.
+2. **Token cost grows with usage.** Most stacks re-inject the whole history
+   every turn, so the hundredth message costs many times the first. The more
+   users, the more you lose. That is an architecture defect, not an ops problem.
+3. **A family shares one robot.** Father, mother, child, a visiting relative —
+   each must keep a separate profile, history and medical note. Without real
+   isolation, the "family robot" is just a public chatbot being passed around.
 
-## What it is not
+## What we sell is a delivery chain, not an API key
 
-- Not another chatbot builder.
-- Not a robot vendor. Zhaoran makes no hardware and names no hardware partners.
-- Not a per-seat subscription. A robot connects with a key; usage is metered per turn.
+| Stage | What the vendor gets | Price |
+|---|---|---|
+| **Trial** | Public API space, free key, 50,000 tokens/day for 14 days. No sales call, no contract. | Free |
+| **Integrator / developer** | One dedicated space + key + docs + SDK, 10M tokens | ¥999 one-time |
+| **Robot vendor** | One space **per robot** + key + transfer code, 10M tokens | ¥1,999 per robot |
+| **Agent hub (end user)** | A dedicated main-agent instance with its own memory and document store | ¥199 one-time |
 
-## Connect
+One-time licence. No expiry, no subscription, no monthly reset. When the
+quota runs out you top up per token; the licence fee is never charged twice.
 
-Developer console and key:
+**Why the trial exists first:** no vendor wires a brain into a product line on
+a hunch. They take a key, connect their own robot, and check whether the end
+side actually works. Same key across different robots does not mix identities —
+test one machine, then the next, without reapplying.
 
-https://workbench.zhaoranai.icu/dev/
+## Handover: the part nobody else does
 
-The API is documented with an OpenAPI 3.0 spec. Bring your own model
-credentials, or use the hosted pool with automatic failover.
+    vendor orders 1000 robots
+      -> 1000 independent spaces + 1000 keys + 1000 transfer codes
+      -> each space: own memory, own knowledge base, own quota, own bill
+      -> vendor ships the transfer code with the robot
+      -> end user redeems it in the mini program -> ownership transfers
+      -> vendor exits. Platform runs top-ups, billing, memory, support.
 
-## Status
+The space is the delivery unit, not the key. There is no "one space, many
+robots" resale model. After handover the end user pays per turn and audits
+their own bill; the vendor carries no cloud cost and no support burden.
 
-Running in production. Every real conversation is metered and billed per turn.
-The numbers published on the console come from the platform's own audit ledger,
-not from estimates.
+## Numbers, from the platform's own ledger
+
+| Metric | Value |
+|---|---|
+| Real billed turns (one account, every line inspectable) | **196** |
+| Cost per turn | **¥0.0092** (~US$0.0013) |
+| Tokens per turn | ~3,888 |
+| Model calls per turn | 1.64 (billed as **one line**, not four) |
+| Failover takeover | **0.23–1.03 s**, conversation continues |
+| Controlled test | 801 turns / 3,166 model calls / 6.57M tokens / ¥4.44 |
+
+At 100 turns a day, one robot's cloud brain costs under ¥28 a month.
+
+## Under the hood
+
+- **Gateway context trimming.** Only what this turn needs enters the prompt. Input size does not accumulate with history.
+- **Failover, not dual-run.** Backup fires only when the primary stalls on first token; circuit breaker on repeated failure. Cost does not double.
+- **Space-level memory.** All agents inside one space share one memory store, so switching topics does not cause amnesia; nothing leaks across spaces.
+- **One line per turn.** Every model call inside a turn is aggregated before the user sees a bill.
+- **Deletion is deletion.** A real delete of a person's profile and memories, not a soft flag.
+
+## Compliance
+
+ICP 粤ICP备2026070837号-2 · Algorithm filing 网信算备11010823483901230065号 ·
+Backup model filing Beijing-DeepseekChat-202404280016
+
+## Start here
+
+Developer console and free key: https://workbench.zhaoranai.icu/dev/
+
+We do not make hardware and do not name hardware partners.
 
 ---
 
-## 中文说明
+## 中文
 
 # 昭然智脑 —— 具身机器人的云端大脑
 
-机器人出厂只有传感器、执行器和一副外壳，
-没有一个"记得住眼前这个人"的大脑。
+**一台机器人，一个独立空间。** 厂家按台数生成空间、Key 与转让码；终端用户在小程序填码，
+空间归属当场过户到本人名下，厂家随即退场——计费、充值、记忆、售后从此由平台承担。
 
-昭然智脑托管的就是这一层：一次接口调用，把长期记忆、智能体调度、模型容灾、
-可逐轮核对的 Token 账单，一起接到机器人身上。
+> 本仓库仅为对外说明与接口入口，平台实现代码不开源。
 
-> 本仓库仅作为对外说明与接口入口，平台实现代码不开源。
+## 我们真正解决的三件事
 
-- **一机一脑**：记忆按设备隔离，同一屋檐下两台机器人互不串记忆；同一个人在同一台机器人上的档案也不会串到别人身上。
-- **不断线**：主模型卡住时网关自动切备用模型，把这句话说完，而不是整轮丢掉。
-- **成本不膨胀**：上下文在网关层裁剪到"这一轮真正需要的内容"，不把历史整段重复计费。
-- **账能对**：输入、输出、缓存命中、单轮单价、余额，全部以数据形式给出，不是月底一张糊涂账。
+机器人厂商不缺模型，也不缺 Agent 框架。真正在生产里翻车的是这三件：
 
-开发控制台与 Key 申请：https://workbench.zhaoranai.icu/dev/
+1. **决策中枢在运行途中失能**——不是回答慢，是不会规划了。端侧反射还在，理解断了。
+2. **Token 成本随使用膨胀**——每轮把历史整段回灌，第一百句比第一句贵几倍，用户越多亏得越多。这是架构缺陷，不是运营能补的。
+3. **一家人共用一台机器人**——爸爸、妈妈、孩子、来客，各要各的档案、病史与偏好。做不到真隔离，"家庭机器人"就只是公版助手轮着用。
+
+## 我们卖的不是 Key，是交付链路
+
+| 阶段 | 拿到什么 | 价格 |
+|---|---|---|
+| **试用** | 公共 API 空间，注册即得 Key，每天 5 万 Token，连续 14 天 | 免费 |
+| **开发者 / 集成商** | 独立空间 + Key + 对接文档 + SDK，含 1000 万 Token | 999 元，一次性 |
+| **机器人厂家** | **每台机器人**一个独立空间 + Key + 转让码，含 1000 万 Token | 1999 元 / 台，一次性 |
+| **协作中枢** | 专属主智能体实例，带独立记忆库与文档知识库 | 199 元，一次性 |
+
+一次性授权，不设期限，额度不清零，用尽按 Token 实扣，授权费不重复收取。
+
+**为什么必须先免费试用**：没有厂家会拍脑袋把云端大脑接进产品线。他先拿一条 Key，接自家机器人，
+验证端侧到底通不通、有没有用。同一把 Key 接不同机器人不会串身份——测完这台测下一台，不必重新申请。
+
+## 过户：别人不做的那一段
+
+    厂家下单 1000 台
+       → 生成 1000 个独立空间 + 1000 把 Key + 1000 个转让码
+       → 每个空间独立：记忆库 / 知识库 / 额度 / 账单
+       → 厂家把转让码随机器人发出
+       → 终端用户在小程序填码 → 空间归属过户
+       → 厂家退场，平台承担充值、计费、记忆与售后
+
+空间是交付单元，不是 Key。没有"一个空间挂多台机器人"的分售方式。
+过户之后终端自己按量付费、自查账单，厂家不承担云端成本，也不承担售后。
+
+## 数字来自平台账本
+
+| 指标 | 实测值 |
+|---|---|
+| 真实账单轮次（可逐条展开） | **196** |
+| 单轮费用 | **0.0092 元** |
+| 单轮 Token | 约 3,888 |
+| 每轮模型调用 | 1.64 次（账单只出**一行**） |
+| 容灾接管 | **0.23~1.03 秒**，对话不中断 |
+| 受控压测 | 801 次对话 / 3,166 次调用 / 657 万 Token / 4.44 元 |
+
+每天 100 轮，一台机器人的云端大脑月成本不到 28 元。
+
+## 底层
+
+- **网关上下文裁剪**：只放本轮真正需要的内容，输入不随历史累积
+- **容灾不双跑**：主模型首字卡住才拉备用，连续失败进熔断，成本不翻倍
+- **空间级记忆**：同空间内全部智能体共享一份记忆，换话题不失忆；空间之间互不可见
+- **一轮一行账**：一轮内所有模型调用先聚合，再给用户看
+- **删除是真删除**：人物档案与记忆物理删除，不是打标记
+
+## 合规
+
+粤ICP备2026070837号-2 ｜ 主模型算法备案 网信算备11010823483901230065号 ｜ 备用模型 Beijing-DeepseekChat-202404280016
+
+## 入口
+
+开发者控制台与免费 Key：https://workbench.zhaoranai.icu/dev/
+
+不做硬件，不绑定任何硬件厂商。
