@@ -33,6 +33,35 @@ The part an edge controller cannot do: understanding a sentence nobody scripted,
 
 That combination — routing model + shared memory + per-track knowledge + one persona — is the actual product. The model call is the commodity underneath it.
 
+## Memory here is not a document store
+
+Most "memory" products store chat history and retrieve it later. That is a notebook.
+A robot needs three completely different kinds of state, and they cannot be treated as one thing:
+
+| Stored | Why the robot needs it |
+|---|---|
+| **People profiles** | Who lives here, who is visiting, what they cannot eat, what they are called. Told once, remembered. Deleted by one sentence — the profile and its memories are physically removed, not flagged. |
+| **Spatial coordinates reported by the robot** | Where it is and what is around it. Motion is only issued against a known pose. Without coordinates the brain does not guess a move — it asks or waits. **No blind commands.** |
+| **Skills** | A task captured once, then replayed when needed. |
+
+## One job → the whole workshop
+
+An industrial arm today is extremely capable and completely rigid: change the task and
+an engineer has to re-teach it on site, billed by the day.
+
+With a cloud brain the loop is different:
+
+    the robot captures the task from several angles
+      -> the brain learns the sequence
+      -> it is solidified into a skill
+      -> the skill is pushed down to the edge controller
+      -> the edge cerebellum executes it locally, at full speed
+
+Capture once and that station is done. Capture ten and the robot covers ten stations.
+Capture the workshop and one robot covers the workshop. The cloud keeps the skill
+library; the edge keeps the reflexes. Capture, solidification and deployment are
+built and running.
+
 ## Industry templates
 
 Today there is **exactly one template: Family & Health**, with 18 agents. That is a starting point, not the ceiling. Industrial, daily-life, work-and-study tracks follow the same structure.
@@ -165,6 +194,31 @@ We do not make hardware and we do not name hardware partners.
 | **空间级额度与账单** | 独立额度、独立计费、独立审计。 |
 
 路由模型 + 共享记忆 + 子赛道知识库 + 统一人格，这四件凑齐才是产品。模型调用只是底下那层商品。
+
+## 这里的"知识库"不是文档库
+
+市面上的记忆产品，多数是把聊天记录存起来做检索——那是笔记本。机器人需要的是三种完全不同的状态，不能混成一件事：
+
+| 存什么 | 为什么机器人需要 |
+|---|---|
+| **人物档案** | 这个家里谁是谁、谁不能吃什么、该怎么称呼。告诉它就记住，一句话就能删掉——档案和对应记忆是物理删除，不是打标记。 |
+| **机器人回传的空间坐标** | 它在哪、周围有什么。动作只能在已知位姿上下发；没有坐标，大脑不会猜着动，而是先确认或等待。**不乱下发。** |
+| **技能** | 一次采集，之后可复现。 |
+
+## 从只会干一个活，到整个车间都会干
+
+现在的工业机器人很强，也很死：换一个活，就要专业工程师到现场重新示教，按人天计费。
+
+有了云端大脑，这个循环变了：
+
+    机器人多角度拍摄
+      → 云端大脑学习这段流程
+      → 固化成一项技能
+      → 下发到端侧小脑
+      → 小脑本地高速执行
+
+采一次，一个工位就会了。采十个，十个工位都会。把整个车间采完，一台机器人就能干整个车间的活。
+云端管技能库，端侧管反射。**采集、固化、下发这条链路已经跑通。**
 
 ## 行业模板
 
