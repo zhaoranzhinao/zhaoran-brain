@@ -138,6 +138,34 @@ One-time licence. No expiry, no subscription, no monthly reset. When quota runs 
 
 At 100 turns a day, one robot's cloud brain costs under ¥28 a month. That is the difference between a device people show guests and a device people switch off.
 
+## Cost is the gate
+
+A robot nobody can afford to run is a robot that stays switched off. This is the
+single number that decides whether embodied AI ever reaches an ordinary home, so we
+treat cost as a product feature, not an ops metric.
+
+Three places money leaks in a typical stack, and what we do instead:
+
+| Leak | Common implementation | What we do |
+|---|---|---|
+| Replaying the whole history every turn | Input grows with the conversation; message fifty costs many times message one | Gateway trims to what this turn actually needs; input stays flat |
+| Paying twice for identical prefixes | No cache ordering | Static text ordered first so it hits cache — measured 68% cheaper on the same 8,619-token input |
+| One turn billed as dozens of lines | Cannot be audited, cannot be capped | Every call inside a turn is aggregated into **one line** before billing |
+
+Real numbers from the platform ledger:
+
+- **¥0.0092 per turn**, ~3,888 tokens, 1.64 model calls
+- Controlled test: 801 turns, ¥4.44 total → **¥0.00555 per turn** floor
+- 100 turns a day → **under ¥28 a month** per robot
+
+For scale: a stack that replays ~300 tokens of history per turn without trimming is
+carrying ~15,000 tokens of input by turn 50 — several times ours, on every message,
+for the life of the device. *(Estimate derived from our own token counts, not a
+competitor benchmark.)*
+
+That is the difference between a robot people show guests and a robot people
+switch off.
+
 ## Under the hood
 
 - **Gateway context trimming** — only what this turn needs enters the prompt; input does not accumulate with history.
@@ -293,6 +321,31 @@ We do not make hardware and we do not name hardware partners.
 | 受控压测 | 801 次对话 / 3,166 次调用 / 657 万 Token / 4.44 元 |
 
 每天 100 轮，一台机器人的云端大脑月成本不到 28 元。这就是"拿来给客人看"和"买回来关掉"的区别。
+
+## 成本就是那道门槛
+
+一台养不起的机器人，最后一定是关着的。Token 成本决定普通人到底能不能用得起，
+所以在我们这里它是产品特性，不是运营指标。
+
+常见做法里钱从三个地方漏掉，我们分别怎么堵：
+
+| 漏在哪 | 常见做法 | 我们怎么做 |
+|---|---|---|
+| 每轮把整段历史重新灌进去 | 输入随对话变长，第五十句比第一句贵好几倍 | 网关裁剪到本轮真正需要的内容，输入不随轮次累积 |
+| 相同前缀反复付费 | 不做缓存排序 | 把不变的静态文本排在前面，让它命中缓存——同一份 8,619 Token 输入，实测便宜 68% |
+| 一轮对话拆成几十行账 | 既没法审，也没法控 | 一轮内所有调用先聚合成**一行**再出账 |
+
+平台账本上的真实数字：
+
+- **单轮 0.0092 元**，约 3,888 Token，1.64 次模型调用
+- 受控压测：801 次对话共 4.44 元 → 单次下限 **0.00555 元**
+- 每天 100 轮 → 一台机器人**每月不到 28 元**
+
+量级对比：如果一个方案每轮把约 300 Token 的历史原样回灌、不做裁剪，到第 50 轮时
+光输入就有约 15,000 Token——是我们的好几倍，而且是每一条消息、整整一台机器的生命周期都在付。
+*（这是按我们自己账本的 Token 结构推算，不是竞品实测价。）*
+
+这就是"拿来给客人看"和"买回来关掉"的区别。
 
 ## 底层
 
