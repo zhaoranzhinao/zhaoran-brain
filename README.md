@@ -2,7 +2,11 @@
 
 **Robots can backflip. You still don't have one at home.**
 
-Not because they are unaffordable. Because four things were never solved.
+Not because they are unaffordable. Because four things were never solved — and all
+four are engineering problems, not hardware problems.
+
+*What follows: the four problems, what actually ships inside one space, how a vendor
+hands a robot over without ever running a cloud bill, and what a turn really costs.*
 
 ## Why the consumer market never opened
 
@@ -18,7 +22,10 @@ Not because they are unaffordable. Because four things were never solved.
 
 The part an edge controller cannot do: understanding a sentence nobody scripted, knowing where it is in a place it has never seen, and remembering who lives here.
 
-**One robot, one space, one key, one transfer code.** Not one key shared by everyone.
+**One robot, one space, one key, one claim code.** Not one key shared by everyone.
+
+A *space* is a dedicated tenant: its own memory store, its own knowledge bases, its
+own quota, its own bill. One robot, one tenant, no shared state at all.
 
 ## Inside one space — this is what the others do not ship
 
@@ -124,7 +131,7 @@ This is the part that decides whether a vendor signs.
             Top-ups, per-token billing, bills, memory and support are all handled here.
             The vendor carries no cloud cost and no support desk.
 
-## The hub — how multiple agents actually get dispatched
+## The hub — how work is actually routed
 
 A hub space is where one coordinator handles an ordinary conversation, and dispatches real work to the lightweight agents published inside the same space.
 
@@ -141,7 +148,7 @@ A hub space is where one coordinator handles an ordinary conversation, and dispa
 | **Trial — API space** | Public space, free key, 50,000 tokens/day × 14 days | Free |
 | **Integrator / developer** | One dedicated space: key, docs, SDK, own memory store and document library, 10M tokens. **Resale rights — you set your own price.** | ¥999 one-time |
 | **Robot vendor** | One dedicated space **per robot** + key + transfer code, 10M tokens. Resale rights, volume tiers. | ¥1,999 per robot |
-| **Agent hub — end user** | A **deep-copied** dedicated agent instance named after the user, with its own long-term memory and document library (upload your own files), 3M tokens. 50k free tokens to try first, no expiry. | ¥199 one-time |
+| **Agent hub — end user** | A **dedicated copy** of the hub agent provisioned under your own name, with its own long-term memory and document library (upload your own files), 3M tokens. 50k free tokens to try first, no expiry. | ¥199 one-time |
 
 One-time licence. No expiry, no subscription, no monthly reset. When quota runs out you top up per token; the licence fee is never charged twice.
 
@@ -343,7 +350,7 @@ We do not make hardware and we do not name hardware partners.
 | **试用 · API 空间** | 公共空间、Key、每天 5 万 Token × 14 天 | 免费 |
 | **开发者 / 集成商** | 独立空间 + 文档 + SDK + 独立记忆库与文档知识库 + 1000 万 Token，**可转售、自定价** | 999 元，一次性 |
 | **机器人厂家** | 每台机器人一个独立空间 + Key + 转让码 + 1000 万 Token，可转售，批量阶梯价 | 1999 元 / 台，一次性 |
-| **协作中枢 · 终端用户** | **深度拷贝**一个以本人昵称命名的专属智能体实例，带独立长期记忆库与文档知识库（可上传自己的文档），300 万 Token，先送 5 万试用不设期限 | 199 元，一次性 |
+| **协作中枢 · 终端用户** | **深度拷贝**一份以本人昵称命名的中枢智能体副本，带独立长期记忆库与文档知识库（可上传自己的文档），300 万 Token，先送 5 万试用不设期限 | 199 元，一次性 |
 
 一次性授权，不设期限，额度不清零，用尽按 Token 实扣，授权费不重复收取。
 
