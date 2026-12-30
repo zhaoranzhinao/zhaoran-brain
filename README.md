@@ -33,16 +33,21 @@ The part an edge controller cannot do: understanding a sentence nobody scripted,
 
 That combination — routing model + shared memory + per-track knowledge + one persona — is the actual product. The model call is the commodity underneath it.
 
-## Memory here is not a document store
+## The long-term memory store is not a document store
 
 Most "memory" products store chat history and retrieve it later. That is a notebook.
-A robot needs three completely different kinds of state, and they cannot be treated as one thing:
+The long-term memory store here holds three completely different kinds of state, and
+they are never collapsed into one thing:
 
-| Stored | Why the robot needs it |
+| Stored in long-term memory | Why the robot needs it |
 |---|---|
 | **People profiles** | Who lives here, who is visiting, what they cannot eat, what they are called. Told once, remembered. Deleted by one sentence — the profile and its memories are physically removed, not flagged. |
 | **Spatial coordinates reported by the robot** | Where it is and what is around it. Motion is only issued against a known pose. Without coordinates the brain does not guess a move — it asks or waits. **No blind commands.** |
 | **Skills** | A task captured once, then replayed when needed. |
+
+Knowledge bases answer "what does it know". The long-term memory store answers
+"who is here, where am I, and what have I learned to do" — and that is the part
+that drives hardware.
 
 ## One job → the whole workshop
 
@@ -223,15 +228,17 @@ We do not make hardware and we do not name hardware partners.
 
 路由模型 + 共享记忆 + 子赛道知识库 + 统一人格，这四件凑齐才是产品。模型调用只是底下那层商品。
 
-## 这里的"知识库"不是文档库
+## 这里的长期记忆库，不是文档库
 
-市面上的记忆产品，多数是把聊天记录存起来做检索——那是笔记本。机器人需要的是三种完全不同的状态，不能混成一件事：
+市面上的记忆产品，多数是把聊天记录存起来再检索——那是笔记本。我们的长期记忆库存的是三种完全不同的状态，而且从不混成一件事：
 
-| 存什么 | 为什么机器人需要 |
+| 长期记忆库里存什么 | 为什么机器人需要 |
 |---|---|
 | **人物档案** | 这个家里谁是谁、谁不能吃什么、该怎么称呼。告诉它就记住，一句话就能删掉——档案和对应记忆是物理删除，不是打标记。 |
 | **机器人回传的空间坐标** | 它在哪、周围有什么。动作只能在已知位姿上下发；没有坐标，大脑不会猜着动，而是先确认或等待。**不乱下发。** |
 | **技能** | 一次采集，之后可复现。 |
+
+分工很清楚：**知识库管"懂什么"，长期记忆库管"记得谁、自己在哪、学会干了什么"**——驱动硬件的是后者。
 
 ## 从只会干一个活，到整个车间都会干
 
