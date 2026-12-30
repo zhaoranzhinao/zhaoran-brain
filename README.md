@@ -31,6 +31,23 @@ The part an edge controller cannot do: understanding a sentence nobody scripted,
 | **One space-level persona** | Identity and speaking style are set once, at the space layer, and never pushed down into agents. However the router dispatches, the user is talking to the same character. |
 | **Space-level quota and bill** | Independent quota, independent billing, independent audit trail. |
 
+The 18 agents shipped in the Family & Health template:
+
+    Robot · memory dialogue          Robot · motion execution
+    Robot · visual scene understanding
+    Household coordination           Daily-life skills
+    Meal planning & purchasing       Health & medication
+    Elder care                       Emotional companionship
+    Guest reception                  Emergency first aid
+    Child education                  Errand & task coordination
+    Hobbies & growth                 Social etiquette & ceremonies
+    Pet care                         Personal finance
+    Device identity
+
+The first three are what make it embodied rather than conversational: memory
+dialogue, motion execution, and visual scene understanding are the agents that
+touch the coordinates and the skill dispatches described below.
+
 That combination — routing model + shared memory + per-track knowledge + one persona — is the actual product. The model call is the commodity underneath it.
 
 ## The long-term memory store is not a document store
@@ -229,6 +246,18 @@ We do not make hardware and we do not name hardware partners.
 | **各赛道的子赛道知识库** | 每个 Agent 挂自己的知识库，专业问题有依据。 |
 | **统一的空间级人格** | 身份和说话方式定在空间层，不下放到领域层。无论路由到谁，用户面对的始终是同一个人。 |
 | **空间级额度与账单** | 独立额度、独立计费、独立审计。 |
+
+家庭与健康模板里就是这 18 个：
+
+    机器人·记忆对话          机器人·动作执行          机器人·视觉场景理解
+    家务统筹                 生活技能                 膳食采购
+    健康用药                 养老照护                 情绪陪伴
+    接待                     应急急救                 育儿教育
+    事务协同                 兴趣成长                 人情仪式
+    宠物照护                 理财投资                 设备身份
+
+前三个决定了它是"具身"而不是"聊天"：记忆对话、动作执行、视觉场景理解——
+碰坐标和技能下发的正是这三个。
 
 路由模型 + 共享记忆 + 子赛道知识库 + 统一人格，这四件凑齐才是产品。模型调用只是底下那层商品。
 
