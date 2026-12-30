@@ -42,8 +42,8 @@ they are never collapsed into one thing:
 | Stored in long-term memory | Why the robot needs it |
 |---|---|
 | **People profiles** | Who lives here, who is visiting, what they cannot eat, what they are called. Told once, remembered. Deleted by one sentence — the profile and its memories are physically removed, not flagged. |
-| **Spatial coordinates reported by the robot** | Where it is and what is around it. Motion is only issued against a known pose. Without coordinates the brain does not guess a move — it asks or waits. **No blind commands.** |
-| **Skills** | A task captured once, then replayed when needed. |
+| **Spatial coordinates reported by the robot** | A place record holds device, map id, floor, label and aliases, x / y / z plus yaw, the coordinate frame, a confidence value and a source timestamp. Motion is only issued against a known pose. Without coordinates the brain does not guess a move — it asks or waits. **No blind commands.** |
+| **Skills** | A task captured once, then replayed. Every dispatch carries a version, a safety level, a success check and a list of abort conditions, so the edge can refuse or stop a step on its own. |
 
 Knowledge bases answer "what does it know". The long-term memory store answers
 "who is here, where am I, and what have I learned to do" — and that is the part
@@ -181,7 +181,11 @@ switch off.
 
 ## Compliance
 
-ICP 粤ICP备2026070837号-2 · Algorithm filing 网信算备11010823483901230065号 · Backup model filing Beijing-DeepseekChat-202404280016
+ICP filing 粤ICP备2026070837号-2 · Public security filing 粤公网安备 44532202000174号
+
+Model and algorithm filings are complete for every provider in the failover pool;
+filing numbers are provided during procurement due diligence. We do not advertise
+which model vendors we route to.
 
 ## Start here
 
@@ -235,8 +239,8 @@ We do not make hardware and we do not name hardware partners.
 | 长期记忆库里存什么 | 为什么机器人需要 |
 |---|---|
 | **人物档案** | 这个家里谁是谁、谁不能吃什么、该怎么称呼。告诉它就记住，一句话就能删掉——档案和对应记忆是物理删除，不是打标记。 |
-| **机器人回传的空间坐标** | 它在哪、周围有什么。动作只能在已知位姿上下发；没有坐标，大脑不会猜着动，而是先确认或等待。**不乱下发。** |
-| **技能** | 一次采集，之后可复现。 |
+| **机器人回传的空间坐标** | 一条地点记录带设备号、地图 ID、楼层、叫法与别名、x / y / z 与朝向角、坐标系、置信度和来源时间戳。动作只能在已知位姿上下发；没有坐标，大脑不会猜着动，而是先确认或等待。**不乱下发。** |
+| **技能** | 一次采集，之后可复现。每次下发都带版本号、安全等级、成功校验和一组中止条件——端侧自己就能拒执行或中途停下。 |
 
 分工很清楚：**知识库管"懂什么"，长期记忆库管"记得谁、自己在哪、学会干了什么"**——驱动硬件的是后者。
 
@@ -364,7 +368,10 @@ We do not make hardware and we do not name hardware partners.
 
 ## 合规
 
-粤ICP备2026070837号-2 ｜ 主模型算法备案 网信算备11010823483901230065号 ｜ 备用模型 Beijing-DeepseekChat-202404280016
+ICP 备案 粤ICP备2026070837号-2 ｜ 公安联网备案 粤公网安备 44532202000174号
+
+容灾池内每家模型服务商的算法与服务备案均已完成，备案编号在采购尽调时提供。
+我们不对外披露具体路由到哪些模型厂商。
 
 ## 入口
 
