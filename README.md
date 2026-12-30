@@ -23,15 +23,19 @@ narrower, and nastier:
 
 ## What we sell is a delivery chain, not an API key
 
-| Stage | What the vendor gets | Price |
+| Tier | What you get | Price |
 |---|---|---|
-| **Trial** | Public API space, free key, 50,000 tokens/day for 14 days. No sales call, no contract. | Free |
-| **Integrator / developer** | One dedicated space + key + docs + SDK, 10M tokens | ¥999 one-time |
-| **Robot vendor** | One space **per robot** + key + transfer code, 10M tokens | ¥1,999 per robot |
-| **Agent hub (end user)** | A dedicated main-agent instance with its own memory and document store | ¥199 one-time |
+| **Trial — API space** | Public API space, free key, 50,000 tokens/day for 14 days. No sales call, no contract. | Free |
+| **Integrator / developer** | One dedicated space: key, docs, SDK, own memory store and document library, 10M tokens. **Resale rights — you set your own price.** | ¥999 one-time |
+| **Robot vendor** | One dedicated space **per robot** + key + transfer code, 10M tokens. Resale rights, wholesale tiers by volume. | ¥1,999 per robot |
+| **Agent hub — end user** | A dedicated agent instance cloned under your own name, with its own long-term memory and document library (upload your own files), 3M tokens. Try it first with 50k free tokens, no expiry. | ¥199 one-time |
 
 One-time licence. No expiry, no subscription, no monthly reset. When the
 quota runs out you top up per token; the licence fee is never charged twice.
+
+**The integrator tier is deliberately priced to leave margin on the table.**
+A developer can resell the space to their own client at their own price.
+The platform does not interfere with your pricing.
 
 **Why the trial exists first:** no vendor wires a brain into a product line on
 a hunch. They take a key, connect their own robot, and check whether the end
@@ -104,14 +108,16 @@ We do not make hardware and do not name hardware partners.
 
 ## 我们卖的不是 Key，是交付链路
 
-| 阶段 | 拿到什么 | 价格 |
+| 档位 | 拿到什么 | 价格 |
 |---|---|---|
-| **试用** | 公共 API 空间，注册即得 Key，每天 5 万 Token，连续 14 天 | 免费 |
-| **开发者 / 集成商** | 独立空间 + Key + 对接文档 + SDK，含 1000 万 Token | 999 元，一次性 |
-| **机器人厂家** | **每台机器人**一个独立空间 + Key + 转让码，含 1000 万 Token | 1999 元 / 台，一次性 |
-| **协作中枢** | 专属主智能体实例，带独立记忆库与文档知识库 | 199 元，一次性 |
+| **试用 · API 空间** | 公共 API 空间，注册即得 Key，每天 5 万 Token、连续 14 天。不用见人、不用签约。 | 免费 |
+| **开发者 / 集成商** | 独立空间：Key、对接文档、SDK、独立记忆库与文档知识库、1000 万 Token。**可对外转售，自行定价。** | 999 元，一次性 |
+| **机器人厂家** | **每台机器人**一个独立空间 + Key + 转让码，1000 万 Token。可转售，批量有阶梯价。 | 1999 元 / 台，一次性 |
+| **协作中枢 · 终端用户** | 以本人昵称克隆一个专属智能体实例，带独立长期记忆库与文档知识库（可上传自己的文档），300 万 Token。先送 5 万 Token 试用，不设期限。 | 199 元，一次性 |
 
 一次性授权，不设期限，额度不清零，用尽按 Token 实扣，授权费不重复收取。
+
+**开发者档位刻意留了利润空间**：开发者可以把空间转售给自己的客户、自己定价，平台不干预。
 
 **为什么必须先免费试用**：没有厂家会拍脑袋把云端大脑接进产品线。他先拿一条 Key，接自家机器人，
 验证端侧到底通不通、有没有用。同一把 Key 接不同机器人不会串身份——测完这台测下一台，不必重新申请。
